@@ -2,8 +2,25 @@ import { expect } from 'chai'
 import 'mocha'
 
 import mat3 from '../src/mat3'
+import vec3 from '../src/vec3'
+import { epsilon } from '../src/constants'
 
 describe('mat3', () => {
+
+  it('rotates all three columns around the z axis', () => {
+    const matrix = new mat3([
+        1, 2, 3,
+        4, 5, 6,
+        7, 8, 9,
+    ])
+
+    matrix.rotate(Math.PI / 2, new vec3([0, 0, 1]))
+
+    const expected = [4, 5, 6, -1, -2, -3, 7, 8, 9]
+    expected.forEach((value, i) => {
+        expect(matrix.at(i)).to.be.closeTo(value, epsilon)
+    })
+  })
 
   it('transposes', () => {
     const matrix = new mat3([
