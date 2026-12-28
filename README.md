@@ -1,80 +1,81 @@
-tsm: A Typescript vector and matrix math library
-=================================================
+# tsm
 
-tsm is a a collection of vector, matrix and quaternion classes written in Typescript. 
+tsm is a standalone TypeScript library for vectors, matrices and quaternions.
+It uses the math classes from [luz](https://github.com/matthiasferch/luz/tree/4f675303f1ae6e3af612830ccaa2d20be98d81e1/packages/math)
+and has no runtime dependencies.
 
-The library's design is influenced by both [gl-matrix](https://github.com/toji/gl-matrix) and [glm](https://github.com/g-truc/glm). 
+This update replaces the old default export and lowercase names with named exports.
+The package exports `Vector2`, `Vector3`, `Vector4`, `Matrix2`, `Matrix3`, `Matrix4`,
+`Quaternion` and the comparison tolerance `Epsilon`.
 
-What's special about tsm?
--------------------------
+## Rotate and translate a point
 
-- tsm makes use of Javascript's new property definitions to enable GLSL-style swizzle operators:
+```ts
+import { Matrix4, Quaternion, Vector3 } from 'tsm'
 
-        let v1 = new vec2();
-        let q1 = new quat();
+const rotation = Quaternion.setFromAxisAngle(Vector3.createUp(), Math.PI / 2)
+const translation = new Vector3([2, 3, 4])
+const transform = Matrix4.createTransform(translation, rotation)
+const point = transform.transformVector3(new Vector3([0, 0, 1]))
 
-        v1.xy = [0, 1];
-        q1.w = 1.0;
+console.log(point.xyz) // [3, 3, 4]
+```
 
-- tsm offers both non-static and static methods for many operations:
+Angles for axis-angle rotations are in radians. `Matrix4.createPerspective`
+takes a vertical field of view in degrees.
 
-        let v1 = new vec3([1, 2, 3]);
-        let v2 = new vec3([4, 5, 6]);
+## Storage and copying
 
-        let v3 = vec3.sum(v1, v2);
-        let v4 = v1.copy().add(v2);
+All seven classes extend `Float32Array`. Their constructors accept an array-like
+value with exactly the required number of components. Use `length` for the
+component count and `magnitude` for the length of a vector or quaternion.
 
-        console.log(v3.equals(v4)); // output: "true"
+```ts
+import { Vector3 } from 'tsm'
 
+const a = new Vector3([1, 2, 3])
+const b = new Vector3([4, 5, 6])
+const sum = Vector3.add(a, b) // allocates a new vector
+const result = new Vector3()
+Vector3.add(a, b, result) // reuses result
+a.add(b) // updates a in place
 
-General design notes
---------------------
+const copy = sum.clone()
+copy.copyFrom(b)
+a.copyTo(result)
+```
 
-Swizzle operators return numeric arrays, not vector instances:
+Swizzles such as `xyz` return plain arrays. Assigning to a swizzle updates the
+underlying components. Use `serialize()` and `await Vector3.deserialize(values)`
+to round-trip a vector through a plain array.
 
-    let v = new vec4([1, 2, 3, 4]);
-    let n = v.xyz; // n = [1, 2, 3]
+## Matrices
 
-If, instead, you want to create a new instance of a vector or a matrix, use the copy() method:
+Matrices store components in column-major order. Row and column indices start
+at zero.
 
-    let v1 = new vec4([1, 2, 3, 4]);
-    let v2 = v1.copy();
+```ts
+import { Matrix2 } from 'tsm'
 
-You can also initialize a new vector with the values of another:
+const matrix = new Matrix2([1, 2, 3, 4])
+console.log([...matrix.getRow(0)]) // [1, 3]
+console.log([...matrix.getColumn(0)]) // [1, 2]
 
-    let v1 = new vec4([1, 2, 3, 4]);
-    let v2 = new vec4(v1.xyzw);
+const inverse = new Matrix2()
+if (matrix.tryInvert(inverse)) {
+  console.log([...inverse]) // [-2, 1, 1.5, -0.5]
+}
+```
 
-Or copy the values of one vector to another using the swizzle operators or the copy() method:
+For matrices and quaternions, `tryInvert` returns `false` and leaves the
+destination unchanged if inversion fails. `invert` throws a `RangeError` on
+failure. Both operate in place when the destination is omitted.
 
-    v2.xyzw = v1.xyzw; // same as v1.copy(v2)
+## Development
 
-The four basic arithmetic operations can be performed on vector instances or using static methods:
+Run `npm install` to install development tools and build the library. Run
+`npm test` for the math tests and `npm run lint` for linting.
 
-    let v1 = new vec4([1, 2, 3, 4]);
-    let v2 = new vec4([5, 6, 7, 8]);
-
-    let v3 = vec4.product(v1, v2); // returns a new vec4 instance
-
-    v1.multiply(v2); // writes the result of the multiplication into v1
-    v2.multiply(v1); // writes the result of the multiplication into v2
-
-The reason for all of these different ways of doing the same thing is that object allocation in Javascript is slow and dynamic allocation should therefore be reduced to a minimum.
-
-For this reason, static methods offer an optional destination parameter:
-
-    let v3 = vec3.cross(v1, v2) // allocates a new instance of vec3
-
-is the same as:
-
-    let v3 = new vec3();
-    vec3.cross(v1, v2, v3) // writes into the existing instance
-
-Matrices do not have swizzle operators. Instead, they provide the all(), row() and col() methods:
-
-    let m = new mat2([1, 2, 3, 4]);
-
-    let all = m.all();  // [1, 2, 3, 4]  
-    let row = m.row(0); // [1, 2]
-    let col = m.col(0); // [1, 3] 
-
+`npm run build` emits JavaScript and TypeScript declarations in `dist/lib/`
+and rebuilds `dist/tsm.js`. Load the latter with a classic script tag to use
+the browser global, for example `tsm.Vector3.createUp()`.

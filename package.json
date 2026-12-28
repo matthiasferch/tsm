@@ -1,26 +1,30 @@
 {
   "name": "tsm",
   "version": "0.8.0",
-  "description": "A TypeScript vector and matrix math library",
+  "description": "A TypeScript vector, matrix and quaternion math library",
   "author": "Matthias Ferch",
-  "module": "src/tsm.js",
+  "main": "dist/lib/tsm.js",
+  "types": "dist/lib/tsm.d.ts",
+  "files": ["dist"],
   "scripts": {
-    "test": "mocha -r ts-node/register test/**/*.spec.ts",
-    "lint": "tslint src/*.ts -t verbose",
-    "build": "webpack",
+    "test": "mocha -r ts-node/register \"test/**/*.spec.ts\"",
+    "lint": "eslint src test",
+    "build": "tsc && webpack",
+    "prepare": "npm run build",
     "watch": "webpack --watch"
   },
   "devDependencies": {
-    "@types/chai": "^4.1.4",
-    "@types/mocha": "^5.2.5",
-    "chai": "^4.1.2",
-    "mocha": "^5.2.0",
-    "ts-loader": "^5.1.0",
-    "ts-node": "^7.0.1",
-    "tslint": "^5.11.0",
-    "typescript": "^3.0.3",
-    "webpack": "^4.18.0",
-    "webpack-cli": "^3.1.0"
-  },
-  "dependencies": {}
+    "@types/chai": "^4.3.20",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.0.0",
+    "chai": "^4.5.0",
+    "eslint": "^10.17.0",
+    "mocha": "^12.0.3",
+    "ts-loader": "^9.6.2",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.71.1",
+    "webpack": "^5.111.1",
+    "webpack-cli": "^7.2.3"
+  }
 }
