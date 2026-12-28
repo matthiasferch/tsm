@@ -114,8 +114,10 @@ export class Matrix2 extends Float32Array {
 
     const element01 = this[1]
 
-    destination[1] = destination[2]
+    destination[0] = this[0]
+    destination[1] = this[2]
     destination[2] = element01
+    destination[3] = this[3]
 
     return destination
   }

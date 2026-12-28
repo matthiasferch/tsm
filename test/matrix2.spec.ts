@@ -16,6 +16,15 @@ describe('Matrix2', () => {
     expect(matrix[3]).to.equal(4.0)
   })
 
+  it('transposes into a separate destination without modifying the source', () => {
+    const matrix = new Matrix2([1, 2, 3, 4])
+    const destination = new Matrix2([5, 6, 7, 8])
+
+    expect(matrix.transpose(destination)).to.equal(destination)
+    expect([...destination]).to.deep.equal([1, 3, 2, 4])
+    expect([...matrix]).to.deep.equal([1, 2, 3, 4])
+  })
+
   it('inverts', () => {
     const matrix = new Matrix2([
       1.0, 2.0,
