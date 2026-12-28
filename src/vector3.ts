@@ -552,50 +552,30 @@ export class Vector3 extends Float32Array {
   }
 
   static calculateSum(...vectors: Vector3[]): Vector3 {
-    const destination = new Vector3()
-
-    for (const vector of vectors) {
-      destination.x += vector.x
-      destination.y += vector.y
-      destination.z += vector.z
-    }
-
-    return destination
+    return vectors.reduce((result, vector) => result.add(vector), new Vector3())
   }
 
   static calculateDifference(...vectors: Vector3[]): Vector3 {
-    const destination = new Vector3()
+    const result = vectors[0]?.clone() ?? new Vector3()
 
-    for (const vector of vectors) {
-      destination.x -= vector.x
-      destination.y -= vector.y
-      destination.z -= vector.z
+    for (let index = 1; index < vectors.length; index++) {
+      result.subtract(vectors[index])
     }
 
-    return destination
+    return result
   }
 
   static calculateProduct(...vectors: Vector3[]): Vector3 {
-    const destination = new Vector3()
-
-    for (const vector of vectors) {
-      destination.x *= vector.x
-      destination.y *= vector.y
-      destination.z *= vector.z
-    }
-
-    return destination
+    return vectors.reduce((result, vector) => result.multiply(vector), Vector3.createOne())
   }
 
   static calculateDivision(...vectors: Vector3[]): Vector3 {
-    const destination = new Vector3()
+    const result = vectors[0]?.clone() ?? Vector3.createOne()
 
-    for (const vector of vectors) {
-      destination.x /= vector.x
-      destination.y /= vector.y
-      destination.z /= vector.z
+    for (let index = 1; index < vectors.length; index++) {
+      result.divide(vectors[index])
     }
 
-    return destination
+    return result
   }
 }

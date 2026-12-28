@@ -24,6 +24,12 @@ console.log(point.xyz) // [3, 3, 4]
 Angles for axis-angle rotations are in radians. `Matrix4.createPerspective`
 takes a vertical field of view in degrees.
 
+Use `transform.decompose(translation, rotation, scale)` to recover a `Vector3`,
+a `Matrix3` and an optional `Vector3` from a transform without shear.
+Reflections appear as a negative X scale. Zero scale hides the orientation
+of an axis, so the method completes a right-handed rotation from the
+remaining axes. If all scales are zero, it returns the identity rotation.
+
 ## Storage and copying
 
 All seven classes extend `Float32Array`. Their constructors accept an array-like
@@ -44,6 +50,11 @@ const copy = sum.clone()
 copy.copyFrom(b)
 a.copyTo(result)
 ```
+
+`calculateSum`, `calculateDifference`, `calculateProduct` and `calculateDivision`
+combine vectors component by component, from left to right. Passing one vector
+returns a copy. With no arguments, sum and difference return all zeros, while
+product and division return all ones.
 
 Swizzles such as `xyz` return plain arrays. Assigning to a swizzle updates the
 underlying components. Use `serialize()` and `await Vector3.deserialize(values)`

@@ -610,29 +610,36 @@ export class Matrix4 extends Float32Array {
     return destination
   }
 
-  decompose(translation: Vector3, rotation: Matrix3, scaling?: Vector3) {
-    const element00 = this[0]
-    const element01 = this[1]
-    const element02 = this[2]
-    const element10 = this[4]
-    const element11 = this[5]
-    const element12 = this[6]
-    const element20 = this[8]
-    const element21 = this[9]
-    const element22 = this[10]
-    const element30 = this[12]
-    const element31 = this[13]
-    const element32 = this[14]
+  decompose(translation: Vector3, rotation: Matrix3, scaling?: Vector3): void {
+    translation.xyz = [this[12], this[13], this[14]]
+    this.toMatrix3(rotation)
 
-    if (scaling) {
-      scaling.x = Math.sqrt(element00 * element00 + element01 * element01 + element02 * element02)
-      scaling.y = Math.sqrt(element10 * element10 + element11 * element11 + element12 * element12)
-      scaling.z = Math.sqrt(element20 * element20 + element21 * element21 + element22 * element22)
+    const scales = [
+      Math.hypot(this[0], this[1], this[2]),
+      Math.hypot(this[4], this[5], this[6]),
+      Math.hypot(this[8], this[9], this[10])
+    ]
+
+    // Assign any reflection to X so the rotation stays right-handed.
+    if (rotation.determinant < 0) {
+      scales[0] = -scales[0]
     }
 
-    rotation.set([element00, element01, element02, element10, element11, element12, element20, element21, element22])
+    scaling?.set(scales)
 
-    translation.xyz = [element30, element31, element32]
+    for (let column = 0; column < 3; column++) {
+      if (scales[column] !== 0) {
+        for (let row = 0; row < 3; row++) {
+          rotation[column * 3 + row] /= scales[column]
+        }
+      }
+    }
+
+    const missingColumn = scales.indexOf(0)
+
+    if (missingColumn !== -1) {
+      completeRotation(rotation, missingColumn)
+    }
   }
 
   serialize(): number[] {
@@ -1006,4 +1013,31 @@ export class Matrix4 extends Float32Array {
 
     return destination
   }
+}
+
+// Zero scale erases an axis. Complete a right-handed basis from the surviving columns.
+function completeRotation(rotation: Matrix3, missingColumn: number): void {
+  const firstColumn = (missingColumn + 1) % 3
+  const secondColumn = (missingColumn + 2) % 3
+  const firstAxis = rotation.getColumn(firstColumn)
+  const secondAxis = rotation.getColumn(secondColumn)
+  const isFirstMissing = firstAxis.squaredMagnitude === 0
+  const isSecondMissing = secondAxis.squaredMagnitude === 0
+
+  if (isFirstMissing && isSecondMissing) {
+    rotation.reset()
+
+    return
+  }
+
+  if (isFirstMissing || isSecondMissing) {
+    const knownAxis = isFirstMissing ? secondAxis : firstAxis
+    const missingAxis = isFirstMissing ? firstAxis : secondAxis
+    const reference = Math.abs(knownAxis.x) < Math.abs(knownAxis.y) ? Vector3.createRight() : Vector3.createUp()
+
+    Vector3.calculateCrossProduct(knownAxis, reference, missingAxis).normalize()
+    rotation.set(missingAxis, (isFirstMissing ? firstColumn : secondColumn) * 3)
+  }
+
+  rotation.set(Vector3.calculateCrossProduct(firstAxis, secondAxis).normalize(), missingColumn * 3)
 }

@@ -462,54 +462,30 @@ export class Vector4 extends Float32Array {
   }
 
   static calculateSum(...vectors: Vector4[]): Vector4 {
-    const destination = new Vector4()
-
-    for (const vector of vectors) {
-      destination.x += vector.x
-      destination.y += vector.y
-      destination.z += vector.z
-      destination.w += vector.w
-    }
-
-    return destination
+    return vectors.reduce((result, vector) => result.add(vector), new Vector4([0, 0, 0, 0]))
   }
 
   static calculateDifference(...vectors: Vector4[]): Vector4 {
-    const destination = new Vector4()
+    const result = vectors[0]?.clone() ?? new Vector4([0, 0, 0, 0])
 
-    for (const vector of vectors) {
-      destination.x -= vector.x
-      destination.y -= vector.y
-      destination.z -= vector.z
-      destination.w -= vector.w
+    for (let index = 1; index < vectors.length; index++) {
+      result.subtract(vectors[index])
     }
 
-    return destination
+    return result
   }
 
   static calculateProduct(...vectors: Vector4[]): Vector4 {
-    const destination = new Vector4()
-
-    for (const vector of vectors) {
-      destination.x *= vector.x
-      destination.y *= vector.y
-      destination.z *= vector.z
-      destination.w *= vector.w
-    }
-
-    return destination
+    return vectors.reduce((result, vector) => result.multiply(vector), Vector4.createOne())
   }
 
   static calculateDivision(...vectors: Vector4[]): Vector4 {
-    const destination = new Vector4()
+    const result = vectors[0]?.clone() ?? Vector4.createOne()
 
-    for (const vector of vectors) {
-      destination.x /= vector.x
-      destination.y /= vector.y
-      destination.z /= vector.z
-      destination.w /= vector.w
+    for (let index = 1; index < vectors.length; index++) {
+      result.divide(vectors[index])
     }
 
-    return destination
+    return result
   }
 }
