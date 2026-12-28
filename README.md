@@ -90,3 +90,10 @@ Run `npm install` to install development tools and build the library. Run
 `npm run build` emits JavaScript and TypeScript declarations in `dist/lib/`
 and rebuilds `dist/tsm.js`. Load the latter with a classic script tag to use
 the browser global, for example `tsm.Vector3.createUp()`.
+
+## Releases
+
+Push a new version tag such as `v0.8.1` or `0.8.1` to run the tests, build the
+library and attach `tsm-0.8.1.tgz` to a GitHub Release. The workflow sets the
+package version from the tag in the build checkout only. Tags such as
+`v0.9.0-rc.1` produce GitHub prereleases.
