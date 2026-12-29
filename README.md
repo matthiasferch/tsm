@@ -1,8 +1,7 @@
 # tsm
 
 tsm is a standalone TypeScript library for vectors, matrices and quaternions.
-It uses the math classes from [luz](https://github.com/matthiasferch/luz/tree/4f675303f1ae6e3af612830ccaa2d20be98d81e1/packages/math)
-and has no runtime dependencies.
+It has no runtime dependencies.
 
 This update replaces the old default export and lowercase names with named exports.
 The package exports `Vector2`, `Vector3`, `Vector4`, `Matrix2`, `Matrix3`, `Matrix4`,
